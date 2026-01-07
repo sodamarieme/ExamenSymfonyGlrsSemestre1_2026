@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - Gestion RDV{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 text-center">
+            <h1 class="display-4 mb-4">
+                🏥 Gestion des Rendez-vous Médicaux
+            </h1>
+            <p class="lead text-muted mb-5">
+                Application de gestion des rendez-vous - Cabinet Médical
+            </p>
+
+            <div class="row g-4">
+                <!-- Secrétaire -->
+                <div class="col-md-6">
+                    <div class="card h-100 border-primary shadow">
+                        <div class="card-header bg-primary text-white text-center py-3">
+                            <h4 class="mb-0">👩‍💼 SECRÉTAIRE</h4>
+                        </div>
+                        <div class="card-body text-center py-4">
+                            <i class="bi bi-calendar-plus display-1 text-primary mb-3"></i>
+                            <h5>Enregistrer un Rendez-vous</h5>
+                            <p class="text-muted">
+                                Enregistrer un RDV pour un patient
+                            </p>
+                            <a href="{{ path('app_secretaire_rdv') }}" class="btn btn-primary btn-lg">
+                                <i class="bi bi-arrow-right-circle"></i> Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patient -->
+                <div class="col-md-6">
+                    <div class="card h-100 border-success shadow">
+                        <div class="card-header bg-success text-white text-center py-3">
+                            <h4 class="mb-0">👤 PATIENT</h4>
+                        </div>
+                        <div class="card-body text-center py-4">
+                            <i class="bi bi-check-circle display-1 text-success mb-3"></i>
+                            <h5>Valider un Rendez-vous</h5>
+                            <p class="text-muted">
+                                Valider ou refuser un RDV proposé
+                            </p>
+                            <a href="{{ path('app_patient_validation') }}" class="btn btn-success btn-lg">
+                                <i class="bi bi-arrow-right-circle"></i> Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

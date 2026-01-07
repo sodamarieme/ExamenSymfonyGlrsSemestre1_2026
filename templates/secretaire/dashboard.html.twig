@@ -1,0 +1,181 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de Bord Secrétaire{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar py-3">
+            <nav class="nav flex-column">
+                <a class="nav-link active" href="{{ path('app_secretaire_dashboard') }}">
+                    <i class="bi bi-speedometer2"></i> Tableau de bord
+                </a>
+                <a class="nav-link" href="{{ path('app_secretaire_demandes') }}">
+                    <i class="bi bi-inbox"></i> Demandes en attente
+                    {% if statistiques.en_attente > 0 %}
+                    <span class="badge bg-warning">{{ statistiques.en_attente }}</span>
+                    {% endif %}
+                </a>
+                <a class="nav-link" href="{{ path('app_secretaire_nouveau_rdv') }}">
+                    <i class="bi bi-calendar-plus"></i> Nouveau RDV
+                </a>
+                <a class="nav-link" href="{{ path('app_secretaire_tous_rdv') }}">
+                    <i class="bi bi-calendar-week"></i> Tous les RDV
+                </a>
+                <a class="nav-link" href="{{ path('app_secretaire_rdv_valides') }}">
+                    <i class="bi bi-calendar-check"></i> RDV validés
+                </a>
+                <a class="nav-link" href="{{ path('app_secretaire_patients') }}">
+                    <i class="bi bi-people"></i> Patients
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main content -->
+        <main class="col-md-9 col-lg-10 px-4 py-4">
+            <h2 class="mb-4">
+                <i class="bi bi-speedometer2"></i> Tableau de bord
+            </h2>
+
+            <!-- Statistiques -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="card stat-card warning">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-muted">En attente</h6>
+                                    <h2>{{ statistiques.en_attente }}</h2>
+                                </div>
+                                <i class="bi bi-hourglass-split display-4 text-warning"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card stat-card info">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-muted">En validation</h6>
+                                    <h2>{{ statistiques.en_attente_validation }}</h2>
+                                </div>
+                                <i class="bi bi-clock-history display-4 text-info"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card stat-card success">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-muted">Validés</h6>
+                                    <h2>{{ statistiques.valides }}</h2>
+                                </div>
+                                <i class="bi bi-check-circle display-4 text-success"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card stat-card danger">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-muted">Refusés</h6>
+                                    <h2>{{ statistiques.refuses }}</h2>
+                                </div>
+                                <i class="bi bi-x-circle display-4 text-danger"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Demandes en attente -->
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="bi bi-inbox"></i> Demandes en attente
+                            </h5>
+                            <a href="{{ path('app_secretaire_demandes') }}" class="btn btn-sm btn-outline-primary">
+                                Voir tout
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            {% if enAttente|length > 0 %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Patient</th>
+                                            <th>Date souhaitée</th>
+                                            <th>Type</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for rdv in enAttente|slice(0, 5) %}
+                                        <tr>
+                                            <td>{{ rdv.patient.nomComplet }}</td>
+                                            <td>{{ rdv.dateFormatted }}</td>
+                                            <td>{{ rdv.type.label }}</td>
+                                            <td>
+                                                <a href="{{ path('app_secretaire_enregistrer_rdv', {id: rdv.id}) }}" 
+                                                   class="btn btn-primary btn-sm">
+                                                    <i class="bi bi-pencil"></i> Traiter
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="text-center text-muted py-3">
+                                <i class="bi bi-check-circle"></i> Aucune demande en attente
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patients -->
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="bi bi-people"></i> Patients récents
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if patients|length > 0 %}
+                            <ul class="list-group list-group-flush">
+                                {% for patient in patients|slice(0, 5) %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ patient.nomComplet }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ patient.telephone }}</small>
+                                    </div>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            <a href="{{ path('app_secretaire_patients') }}" class="btn btn-outline-primary btn-sm mt-3 w-100">
+                                Voir tous les patients
+                            </a>
+                            {% else %}
+                            <p class="text-muted text-center">Aucun patient</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

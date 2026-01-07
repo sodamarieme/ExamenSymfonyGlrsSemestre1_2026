@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Demander un Rendez-vous{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar py-3">
+            <nav class="nav flex-column">
+                <a class="nav-link" href="{{ path('app_patient_dashboard') }}">
+                    <i class="bi bi-speedometer2"></i> Tableau de bord
+                </a>
+                <a class="nav-link active" href="{{ path('app_patient_demande_rdv') }}">
+                    <i class="bi bi-calendar-plus"></i> Demander un RDV
+                </a>
+                <a class="nav-link" href="{{ path('app_patient_mes_rdv') }}">
+                    <i class="bi bi-calendar-week"></i> Mes rendez-vous
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main content -->
+        <main class="col-md-9 col-lg-10 px-4 py-4">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card shadow">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-calendar-plus"></i> Demande de Rendez-vous
+                            </h5>
+                        </div>
+                        <div class="card-body p-4">
+                            {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ form_label(form.date) }}
+                                    {{ form_widget(form.date) }}
+                                    {{ form_errors(form.date) }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    {{ form_label(form.heure) }}
+                                    {{ form_widget(form.heure) }}
+                                    {{ form_errors(form.heure) }}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form_label(form.type) }}
+                                {{ form_widget(form.type) }}
+                                {{ form_errors(form.type) }}
+                                <small class="text-muted">
+                                    Sélectionnez le type de consultation souhaité
+                                </small>
+                            </div>
+
+                            <div class="mb-4">
+                                {{ form_label(form.notes) }}
+                                {{ form_widget(form.notes) }}
+                                {{ form_errors(form.notes) }}
+                                <small class="text-muted">
+                                    Précisez vos symptômes ou la raison de votre visite
+                                </small>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-send"></i> Envoyer ma demande
+                                </button>
+                                <a href="{{ path('app_patient_dashboard') }}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left"></i> Retour
+                                </a>
+                            </div>
+
+                            {{ form_end(form) }}
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-4">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Information :</strong> Après votre demande, la secrétaire vous proposera un créneau 
+                        que vous devrez valider.
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

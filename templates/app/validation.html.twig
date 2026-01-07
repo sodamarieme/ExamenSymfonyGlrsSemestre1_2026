@@ -1,0 +1,98 @@
+{% extends 'app/base_simple.html.twig' %}
+
+{% block title %}Validation RDV - Patient{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <a href="{{ path('app_enregistrement') }}" class="btn btn-outline-primary mb-3">← Enregistrement Secrétaire</a>
+
+    <div class="card shadow">
+        <div class="card-header bg-success text-white text-center">
+            <h4 class="mb-0">MES RENDEZ-VOUS</h4>
+        </div>
+        <div class="card-body p-4">
+
+            {% if message %}
+            <div class="alert alert-success">{{ message }}</div>
+            {% endif %}
+
+            <form method="get" class="mb-4">
+                <div class="row">
+                    <div class="col-md-8">
+                        <select name="patient_id" class="form-select">
+                            <option value="">-- Tous les patients --</option>
+                            {% for patient in patients %}
+                            <option value="{{ patient.id }}" {% if selectedPatientId == patient.id %}selected{% endif %}>
+                                {{ patient.nom }} {{ patient.prenom }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100">Voir les RDV</button>
+                    </div>
+                </div>
+            </form>
+
+            <table class="table table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Date</th>
+                        <th>Heure</th>
+                        <th>Type</th>
+                        <th>Médecin</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rdv in rendezvous %}
+                    <tr>
+                        <td>{{ rdv.id }}</td>
+                        <td>{{ rdv.patient.nom }} {{ rdv.patient.prenom }}</td>
+                        <td>{{ rdv.date|date('d/m/Y') }}</td>
+                        <td>{{ rdv.heure|date('H:i') }}</td>
+                        <td>{{ rdv.type.value }}</td>
+                        <td>{{ rdv.medecin ?: '-' }}</td>
+                        <td>
+                            {% if rdv.statut.value == 'EN_ATTENTE_VALIDATION_PATIENT' %}
+                                <span class="badge bg-warning text-dark">{{ rdv.statut.value }}</span>
+                            {% elseif rdv.statut.value == 'VALIDE' %}
+                                <span class="badge bg-success">{{ rdv.statut.value }}</span>
+                            {% elseif rdv.statut.value == 'REFUSE' %}
+                                <span class="badge bg-danger">{{ rdv.statut.value }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ rdv.statut.value }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if rdv.statut.value == 'EN_ATTENTE_VALIDATION_PATIENT' %}
+                            <form method="post" class="d-inline">
+                                <input type="hidden" name="rdv_id" value="{{ rdv.id }}">
+                                <input type="hidden" name="patient_id_select" value="{{ selectedPatientId }}">
+                                <button type="submit" name="action" value="valider" class="btn btn-success btn-sm">
+                                    Valider
+                                </button>
+                                <button type="submit" name="action" value="refuser" class="btn btn-danger btn-sm">
+                                    Refuser
+                                </button>
+                            </form>
+                            {% else %}
+                            <em class="text-muted">Traité</em>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center">Aucun rendez-vous</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

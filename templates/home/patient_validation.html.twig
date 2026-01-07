@@ -1,0 +1,139 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Patient - Validation RDV{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <a href="{{ path('app_home') }}" class="btn btn-outline-secondary mb-3">
+                <i class="bi bi-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white text-center py-3">
+                    <h4 class="mb-0">
+                        🧑‍⚕️ MES RENDEZ-VOUS - PATIENT
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+
+                    {% if message %}
+                    <div class="alert alert-success alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endif %}
+
+                    <!-- Sélection du patient -->
+                    <form method="get" class="mb-4">
+                        <div class="row align-items-end">
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold">Sélectionner un patient :</label>
+                                <select name="patient_id" class="form-select form-select-lg">
+                                    <option value="">-- Tous les patients --</option>
+                                    {% for patient in patients %}
+                                    <option value="{{ patient.id }}" {% if selectedPatientId == patient.id %}selected{% endif %}>
+                                        {{ patient.nomComplet }} ({{ patient.login }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    Voir les RDV
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <hr>
+
+                    <!-- Liste des RDV -->
+                    <h5 class="mb-3">📅 Rendez-vous en attente de validation :</h5>
+                    
+                    {% if rendezvous|length > 0 %}
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Patient</th>
+                                    <th>Date</th>
+                                    <th>Heure</th>
+                                    <th>Type</th>
+                                    <th>Médecin</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for rdv in rendezvous %}
+                                <tr>
+                                    <td><strong>{{ rdv.id }}</strong></td>
+                                    <td>{{ rdv.patient.nomComplet }}</td>
+                                    <td>{{ rdv.date|date('d/m/Y') }}</td>
+                                    <td>{{ rdv.heure|date('H:i') }}</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ rdv.type.label }}</span>
+                                    </td>
+                                    <td>{{ rdv.medecin ?: '-' }}</td>
+                                    <td>
+                                        {% if rdv.statut.value == 'EN_ATTENTE_VALIDATION_PATIENT' %}
+                                            <span class="badge bg-warning text-dark">{{ rdv.statut.label }}</span>
+                                        {% elseif rdv.statut.value == 'VALIDE' %}
+                                            <span class="badge bg-success">{{ rdv.statut.label }}</span>
+                                        {% elseif rdv.statut.value == 'REFUSE' %}
+                                            <span class="badge bg-danger">{{ rdv.statut.label }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ rdv.statut.label }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if rdv.statut.value == 'EN_ATTENTE_VALIDATION_PATIENT' %}
+                                        <form method="post" class="d-inline">
+                                            <input type="hidden" name="rdv_id" value="{{ rdv.id }}">
+                                            <button type="submit" name="action" value="valider" class="btn btn-success btn-sm">
+                                                ✓ Valider
+                                            </button>
+                                            <button type="submit" name="action" value="refuser" class="btn btn-danger btn-sm">
+                                                ✗ Refuser
+                                            </button>
+                                        </form>
+                                        {% else %}
+                                            <em class="text-muted">Traité</em>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Aucun rendez-vous trouvé.
+                    </div>
+                    {% endif %}
+
+                    <!-- Légende -->
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <h6>Légende des statuts :</h6>
+                        <span class="badge bg-secondary me-2">EN_ATTENTE</span> Demande du patient
+                        <br>
+                        <span class="badge bg-warning text-dark me-2 mt-1">EN_ATTENTE_VALIDATION_PATIENT</span> Enregistré par secrétaire
+                        <br>
+                        <span class="badge bg-success me-2 mt-1">VALIDE</span> Confirmé par le patient
+                        <br>
+                        <span class="badge bg-danger me-2 mt-1">REFUSE</span> Refusé par le patient
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

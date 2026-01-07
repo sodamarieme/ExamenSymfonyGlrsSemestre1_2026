@@ -1,0 +1,109 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Enregistrer le Rendez-vous{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar py-3">
+            <nav class="nav flex-column">
+                <a class="nav-link" href="{{ path('app_secretaire_dashboard') }}">
+                    <i class="bi bi-speedometer2"></i> Tableau de bord
+                </a>
+                <a class="nav-link active" href="{{ path('app_secretaire_demandes') }}">
+                    <i class="bi bi-inbox"></i> Demandes en attente
+                </a>
+                <a class="nav-link" href="{{ path('app_secretaire_nouveau_rdv') }}">
+                    <i class="bi bi-calendar-plus"></i> Nouveau RDV
+                </a>
+                <a class="nav-link" href="{{ path('app_secretaire_tous_rdv') }}">
+                    <i class="bi bi-calendar-week"></i> Tous les RDV
+                </a>
+                <a class="nav-link" href="{{ path('app_secretaire_patients') }}">
+                    <i class="bi bi-people"></i> Patients
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main content -->
+        <main class="col-md-9 col-lg-10 px-4 py-4">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card shadow">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-calendar-check"></i> Enregistrement du Rendez-vous
+                            </h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <!-- Info Patient -->
+                            <div class="alert alert-info mb-4">
+                                <h6><i class="bi bi-person"></i> Informations Patient</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <strong>Patient :</strong> {{ rendezVous.patient.nomComplet }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Téléphone :</strong> {{ rendezVous.patient.telephone }}
+                                    </div>
+                                </div>
+                                {% if rendezVous.notes %}
+                                <div class="mt-2">
+                                    <strong>Notes du patient :</strong> {{ rendezVous.notes }}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ form_label(form.date) }}
+                                    {{ form_widget(form.date) }}
+                                    {{ form_errors(form.date) }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    {{ form_label(form.heure) }}
+                                    {{ form_widget(form.heure) }}
+                                    {{ form_errors(form.heure) }}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form_label(form.type) }}
+                                {{ form_widget(form.type) }}
+                                {{ form_errors(form.type) }}
+                            </div>
+
+                            <div class="mb-4">
+                                {{ form_label(form.medecin) }}
+                                {{ form_widget(form.medecin) }}
+                                {{ form_errors(form.medecin) }}
+                            </div>
+
+                            <div class="alert alert-warning">
+                                <i class="bi bi-info-circle"></i>
+                                <strong>Statut après enregistrement :</strong> EN_ATTENTE_VALIDATION_PATIENT
+                                <br>
+                                <small>Le patient devra confirmer ce rendez-vous.</small>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="bi bi-check-lg"></i> Enregistrer le rendez-vous
+                                </button>
+                                <a href="{{ path('app_secretaire_demandes') }}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left"></i> Retour
+                                </a>
+                            </div>
+
+                            {{ form_end(form) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

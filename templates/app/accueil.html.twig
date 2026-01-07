@@ -1,0 +1,40 @@
+{% extends 'app/base_simple.html.twig' %}
+
+{% block title %}Accueil - Cabinet Médical{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1>🏥 Cabinet Médical</h1>
+        <p class="lead">Gestion des Rendez-vous</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-5 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-body text-center p-5">
+                    <h2>👩‍💼</h2>
+                    <h4>Secrétaire</h4>
+                    <p>Enregistrer un rendez-vous</p>
+                    <a href="{{ path('app_enregistrement') }}" class="btn btn-primary btn-lg">
+                        Enregistrement RDV
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-body text-center p-5">
+                    <h2>🧑‍⚕️</h2>
+                    <h4>Patient</h4>
+                    <p>Valider ou refuser un rendez-vous</p>
+                    <a href="{{ path('app_validation') }}" class="btn btn-success btn-lg">
+                        Validation RDV
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Tableau de Bord{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar py-3">
+            <nav class="nav flex-column">
+                <a class="nav-link active" href="{{ path('app_patient_dashboard') }}">
+                    <i class="bi bi-speedometer2"></i> Tableau de bord
+                </a>
+                <a class="nav-link" href="{{ path('app_patient_demande_rdv') }}">
+                    <i class="bi bi-calendar-plus"></i> Demander un RDV
+                </a>
+                <a class="nav-link" href="{{ path('app_patient_mes_rdv') }}">
+                    <i class="bi bi-calendar-week"></i> Mes rendez-vous
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main content -->
+        <main class="col-md-9 col-lg-10 px-4 py-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="bi bi-person-circle"></i> 
+                    Bonjour, {{ patient.prenom }} !
+                </h2>
+                <a href="{{ path('app_patient_demande_rdv') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Nouveau RDV
+                </a>
+            </div>
+
+            <!-- RDV en attente de validation -->
+            {% if enAttenteValidation|length > 0 %}
+            <div class="card mb-4 border-info">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-bell"></i> 
+                        Rendez-vous en attente de votre validation ({{ enAttenteValidation|length }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Date</th>
+                                    <th>Heure</th>
+                                    <th>Type</th>
+                                    <th>Médecin</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for rdv in enAttenteValidation %}
+                                <tr>
+                                    <td>{{ rdv.id }}</td>
+                                    <td><strong>{{ rdv.dateFormatted }}</strong></td>
+                                    <td>{{ rdv.heureFormatted }}</td>
+                                    <td>{{ rdv.type.label }}</td>
+                                    <td>{{ rdv.medecin ?? '-' }}</td>
+                                    <td>
+                                        <a href="{{ path('app_patient_valider_rdv', {id: rdv.id}) }}" 
+                                           class="btn btn-success btn-sm"
+                                           onclick="return confirm('Confirmer la validation de ce rendez-vous ?')">
+                                            <i class="bi bi-check-lg"></i> Valider
+                                        </a>
+                                        <a href="{{ path('app_patient_refuser_rdv', {id: rdv.id}) }}" 
+                                           class="btn btn-danger btn-sm"
+                                           onclick="return confirm('Êtes-vous sûr de vouloir refuser ce rendez-vous ?')">
+                                            <i class="bi bi-x-lg"></i> Refuser
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Derniers RDV -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history"></i> Mes derniers rendez-vous
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if rendezVous|length > 0 %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Heure</th>
+                                    <th>Type</th>
+                                    <th>Médecin</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for rdv in rendezVous|slice(0, 5) %}
+                                <tr>
+                                    <td>{{ rdv.dateFormatted }}</td>
+                                    <td>{{ rdv.heureFormatted }}</td>
+                                    <td>{{ rdv.type.label }}</td>
+                                    <td>{{ rdv.medecin ?? '-' }}</td>
+                                    <td>
+                                        <span class="badge {{ rdv.statut.badgeClass }}">
+                                            {{ rdv.statut.label }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <a href="{{ path('app_patient_mes_rdv') }}" class="btn btn-outline-primary">
+                        Voir tous mes rendez-vous <i class="bi bi-arrow-right"></i>
+                    </a>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-calendar-x display-4 text-muted"></i>
+                        <p class="text-muted mt-2">Aucun rendez-vous pour le moment</p>
+                        <a href="{{ path('app_patient_demande_rdv') }}" class="btn btn-primary">
+                            <i class="bi bi-calendar-plus"></i> Demander un rendez-vous
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
